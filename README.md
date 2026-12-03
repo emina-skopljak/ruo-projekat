@@ -2,7 +2,7 @@
 
 **Student:** Emina Skopljak
 **Predmet:** Racunarstvo u oblaku, II ciklus, III semestar 2026/27
-
+**Repozitorij:** https://github.com/emina-skopljak/ruo-projekat
 
 Infrastruktura za troslojnu web aplikaciju, opisana iskljucivo kodom: virtuelna
 masina (Terraform + libvirt), pocetna konfiguracija (cloud-init), konfiguracija
@@ -12,36 +12,28 @@ predmet ocjenjivanja.
 
 ## Arhitektura
 
-```
-Windows / WSL2 (host)
-  terraform · ansible · virsh · make
-      |
-      +-- libvirt NAT 192.168.100.0/24
-            |
-            +-- VM "ruo-app"  Ubuntu 24.04 · 2 vCPU · 2 GB · 12 GB disk
-                  |-- Docker Engine + Compose
-                  |-- BIND 9 (autoritativan za ruo.local)
-                  +-- kontejneri
-                        web mreza  172.28.10.0/24
-                          frontend  172.28.10.10   (objavljen port 80)
-                          backend   172.28.10.20
-                        data mreza 172.28.20.0/24
-                          backend   172.28.20.20
-                          baza      172.28.20.30   (bez objavljenog porta)
-```
+Jedna virtuelna masina (Ubuntu 24.04, 2 vCPU, 2 GB) koju kreira Terraform preko libvirta.
 
-Izolacija je posljedica topologije: frontend nema interfejs u `data` mrezi, pa
-do baze ne postoji mrezni put; baza nema objavljen port, pa nije dostupna
-izvana. Tok zahtjeva je iskljucivo frontend -> backend -> baza.
+- cloud-init postavlja korisnika `ruo` i SSH kljuc; prijava lozinkom je iskljucena (AO-4)
+- Ansible role: `common` (swap, apt, SSH), `docker`, `dns` (BIND + TSIG), `app` (AO-5)
+- segmenti su Docker mreze s fiksnim podmrezama (AO-6):
+  - `web` 172.28.10.0/24 -> frontend 172.28.10.10
+  - `app` 172.28.30.0/24 -> frontend 172.28.30.10, backend 172.28.30.20
+  - `db`  172.28.20.0/24 -> backend 172.28.20.20, baza 172.28.20.30
+- frontend je na `web` i `app`, backend na `app` i `db`, baza samo na `db`
+- baza nema objavljen port; izvana je dostupan samo frontend
+- BIND je autoritativan za `ruo.local` i tri reverse zone; A i PTR zapisi su
+  Terraform resursi preko RFC 2136, potpisani TSIG kljucem (AO-7, AO-8)
+- sve operacije idu kroz `Makefile`: check, secrets, infra, config, dns, deploy,
+  test, drift, all, destroy (AO-2)
 
-| Ravan | Podmreza | Adrese |
-|---|---|---|
-| upravljanje | 192.168.100.0/24 | VM `.10`, gateway `.1` |
-| web | 172.28.10.0/24 | frontend `.10`, backend `.20` |
-| data | 172.28.20.0/24 | backend `.20`, baza `.30` |
+Ravan upravljanja je libvirt NAT mreza 192.168.100.0/24 (VM .10, gateway .1).
+Sve adrese su staticke: adresa VM-a dolazi iz cloud-init `network-config` (netplan, po
+MAC adresi), a adrese kontejnera iz `ipv4_address` u `compose.yaml`. Razlog: DNS A zapisi
+moraju biti stabilni (DO-3).
 
-Sve adrese su staticke (DO-3): VM dobija adresu iz cloud-init `network-config`,
-kontejneri iz `ipv4_address` u `compose.yaml`.
+Mjerenje na laptopu: `make destroy` ~6 s, `make all` ~6 min (KVM akceleracija),
+drugo `make all` ~1 min (`changed=0`).
 
 ## Struktura repozitorija
 
