@@ -12,23 +12,23 @@ predmet ocjenjivanja.
 
 ## Arhitektura
 
-Jedna virtuelna masina (Ubuntu 24.04, 2 vCPU, 2 GB) koju kreira Terraform preko libvirta.
+Jedna virtuelna mašina (Ubuntu 24.04, 2 vCPU, 2 GB) koju kreira Terraform preko libvirta.
 
-- cloud-init postavlja korisnika `ruo` i SSH kljuc; prijava lozinkom je iskljucena (AO-4)
+- cloud-init postavlja korisnika `ruo` i SSH ključ; prijava lozinkom je isključena (AO-4)
 - Ansible role: `common` (swap, apt, SSH), `docker`, `dns` (BIND + TSIG), `app` (AO-5)
-- segmenti su Docker mreze s fiksnim podmrezama (AO-6):
-  - `web` 172.28.10.0/24 -> frontend 172.28.10.10
-  - `app` 172.28.30.0/24 -> frontend 172.28.30.10, backend 172.28.30.20
-  - `db`  172.28.20.0/24 -> backend 172.28.20.20, baza 172.28.20.30
+- segmenti su Docker mreže s fiksnim podmrežama (AO-6):
+  - `web` 172.28.10.0/24 → frontend 172.28.10.10
+  - `app` 172.28.30.0/24 → frontend 172.28.30.10, backend 172.28.30.20
+  - `db`  172.28.20.0/24 → backend 172.28.20.20, baza 172.28.20.30
 - frontend je na `web` i `app`, backend na `app` i `db`, baza samo na `db`
 - baza nema objavljen port; izvana je dostupan samo frontend
 - BIND je autoritativan za `ruo.local` i tri reverse zone; A i PTR zapisi su
-  Terraform resursi preko RFC 2136, potpisani TSIG kljucem (AO-7, AO-8)
+  Terraform resursi preko RFC 2136, potpisani TSIG ključem (AO-7, AO-8)
 - sve operacije idu kroz `Makefile`: check, secrets, infra, config, dns, deploy,
   test, drift, all, destroy (AO-2)
 
-Ravan upravljanja je libvirt NAT mreza 192.168.100.0/24 (VM .10, gateway .1).
-Sve adrese su staticke: adresa VM-a dolazi iz cloud-init `network-config` (netplan, po
+Ravan upravljanja je libvirt NAT mreža 192.168.100.0/24 (VM .10, gateway .1).
+Sve adrese su statičke: adresa VM-a dolazi iz cloud-init `network-config` (netplan, po
 MAC adresi), a adrese kontejnera iz `ipv4_address` u `compose.yaml`. Razlog: DNS A zapisi
 moraju biti stabilni (DO-3).
 
