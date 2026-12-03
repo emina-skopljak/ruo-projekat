@@ -17,6 +17,6 @@ output "fqdn" {
 output "ptr" {
   description = "PTR zapisi (reverse ime -> ciljno ime)"
   value = {
-    for name, rec in local.ptrs : "${rec.name}${trimsuffix(rec.zone, ".")}" => rec.target
+    for name, rec in local.ptrs : "${rec.name}.${trimsuffix(rec.zone, ".")}" => rec.target
   }
 }

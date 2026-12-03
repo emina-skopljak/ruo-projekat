@@ -7,9 +7,9 @@ dns_packages:
   - bind9-dnsutils
 
 dns_service: named
-# Zone moraju biti u /var/lib/bind, a NE u /etc/bind: dinamicki update
-# (RFC 2136) pise journal fajlove pored zone, a AppArmor profil za named
-# dozvoljava pisanje samo u /var/lib/bind i /var/cache/bind.
+
+# Zone moraju biti u /var/lib/bind: dinamicki update (RFC 2136) pise journal
+# fajlove pored zone, a AppArmor dozvoljava pisanje samo u /var/lib/bind.
 dns_zones_dir: /var/lib/bind/zones
 
 # TSIG kljuc (AO-8/AO-9) se cita sa kontrolera, izvan repozitorija.
@@ -17,8 +17,8 @@ dns_tsig_key_name: ruo-key
 dns_tsig_key_path: "{{ lookup('env', 'HOME') }}/.ruo/tsig.key"
 dns_tsig_algorithm: hmac-sha256
 
-# Reverse zone za svaki segment. PTR zapise u njima kasnije dodaje Terraform,
-# pa i ove fajlove Ansible samo kreira (force: false), nikad ne prepisuje.
+# Reverse zone za svaki segment. PTR zapise dodaje Terraform (AO-8).
 dns_reverse_zones:
   - name: 10.28.172.in-addr.arpa
+  - name: 30.28.172.in-addr.arpa
   - name: 20.28.172.in-addr.arpa

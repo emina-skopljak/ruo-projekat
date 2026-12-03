@@ -1,8 +1,9 @@
 // Upravlja Ansible (rola dns). Rucne izmjene ce biti vracene.
 //
-// BIND slusa na svim interfejsima jer ga pitaju tri razlicita svijeta:
-//   - host (WSL) preko 192.168.100.10  -> Terraform DNS provider (RFC 2136)
-//   - kontejneri preko gateway adresa Docker mreza (172.28.10.1, 172.28.20.1)
+// BIND slusa na svim interfejsima jer ga pitaju:
+//   - host (WSL) preko 192.168.100.10   -> Terraform DNS provider (RFC 2136)
+//   - kontejneri preko gateway adresa segmenata:
+//       172.28.10.1 (web), 172.28.30.1 (app), 172.28.20.1 (db)
 //   - sam VM preko 127.0.0.1
 
 options {
@@ -11,32 +12,32 @@ options {
     listen-on { any; };
     listen-on-v6 { none; };
 
-    // Zona je autoritativna za nas domen; upiti za ostalo idu naprijed.
     recursion yes;
 
     allow-query {
         localhost;
         {{ vm_network_cidr }};
         {{ app_web_subnet }};
-        {{ app_data_subnet }};
+        {{ app_app_subnet }};
+        {{ app_db_subnet }};
     };
 
     allow-recursion {
         localhost;
         {{ vm_network_cidr }};
         {{ app_web_subnet }};
-        {{ app_data_subnet }};
+        {{ app_app_subnet }};
+        {{ app_db_subnet }};
     };
 
-    // Nijedan sekundarni server ne postoji (vidi ADR DO-8).
+    // Nema sekundarnog servera (vidi ADR DO-8).
     allow-transfer { none; };
 
-    // Vanjska imena (apt, pip, docker pull) prosljedjujemo libvirt DNS-u.
+    // Vanjska imena (apt, pip, docker pull) idu preko libvirt DNS-a.
+    // "forward first": ako forwarder ne odgovori, BIND moze rijesiti sam.
     forwarders { {{ dns_forwarder }}; };
-    forward only;
+    forward first;
 
-    // Laboratorijska zona; validaciju spoljnih odgovora ne radimo jer
-    // forwarder nije pod nasom kontrolom.
     dnssec-validation no;
 
     version "ruo-dns";

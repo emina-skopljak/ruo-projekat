@@ -58,9 +58,9 @@ variable "image_path" {
 }
 
 variable "pool_path" {
-  description = "Direktorij libvirt storage pool-a na hostu"
+  description = "Direktorij libvirt storage pool-a na hostu (van /var/lib/libvirt/images da pool 'default' ostane prazan i da destroy prodje cisto)"
   type        = string
-  default     = "/var/lib/libvirt/images/ruo"
+  default     = "/var/lib/libvirt/pool-ruo"
 }
 
 # --- mreza ---------------------------------------------------------------

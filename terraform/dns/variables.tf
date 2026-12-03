@@ -1,8 +1,7 @@
 ###############################################################################
 # Varijable (AO-3 princip: parametri su varijable, ne upisane vrijednosti).
 #
-# Adresa DNS servera se NE prepisuje rucno: dolazi iz Terraform outputa
-# modula terraform/vm preko remote state-a (DO-6).
+# Adresa DNS servera dolazi iz modula terraform/vm (Makefile je prosljedjuje).
 ###############################################################################
 
 variable "dns_server" {
@@ -18,7 +17,7 @@ variable "dns_port" {
 }
 
 variable "tsig_key_name" {
-  description = "Ime TSIG kljuca (mora odgovarati named.conf.local)"
+  description = "Ime TSIG kljuca (mora odgovarati named.conf.local); provider trazi FQDN"
   type        = string
   default     = "ruo-key."
 }
@@ -50,8 +49,14 @@ variable "reverse_web_zone" {
   default     = "10.28.172.in-addr.arpa."
 }
 
-variable "reverse_data_zone" {
-  description = "Reverse zona za data segment (172.28.20.0/24)"
+variable "reverse_app_zone" {
+  description = "Reverse zona za app segment (172.28.30.0/24)"
+  type        = string
+  default     = "30.28.172.in-addr.arpa."
+}
+
+variable "reverse_db_zone" {
+  description = "Reverse zona za db segment (172.28.20.0/24)"
   type        = string
   default     = "20.28.172.in-addr.arpa."
 }
@@ -65,16 +70,19 @@ variable "ttl" {
 # Adrese moraju odgovarati planu adresiranja iz ansible/group_vars/all.yml
 # i app/.env (jedan plan adresiranja, tri mjesta gdje se koristi).
 variable "frontend_ip" {
-  type    = string
-  default = "172.28.10.10"
+  description = "Adresa frontenda u web segmentu"
+  type        = string
+  default     = "172.28.10.10"
 }
 
 variable "backend_ip" {
-  type    = string
-  default = "172.28.10.20"
+  description = "Adresa backenda u app segmentu (na nju pokazuje api.ruo.local)"
+  type        = string
+  default     = "172.28.30.20"
 }
 
 variable "db_ip" {
-  type    = string
-  default = "172.28.20.30"
+  description = "Adresa baze u db segmentu"
+  type        = string
+  default     = "172.28.20.30"
 }

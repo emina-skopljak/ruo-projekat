@@ -107,7 +107,7 @@
 - name: Azuriraj apt kes (keširaj 1h da ponovno izvrsavanje ne mijenja nista)
   ansible.builtin.apt:
     update_cache: true
-    cache_valid_time: 3600
+    cache_valid_time: 86400
 
 - name: Instaliraj osnovne pakete
   ansible.builtin.apt:

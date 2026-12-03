@@ -71,10 +71,13 @@
   loop: "{{ dns_reverse_zones }}"
   notify: restart named
 
+# --- validacija prije nego se servis dotakne ---
+
+# Handler `restart named` se inace izvrsava tek na kraju playbooka. Ovdje ga
+# primjenjujemo odmah, da provjere ispod rade nad STVARNOM konfiguracijom
+# (bez ovoga na svjezoj VM-i `dig` ne vidi zonu, jer named jos radi po starom).
 - name: Primeni konfiguraciju BIND-a prije provjera
   ansible.builtin.meta: flush_handlers
-
-# --- validacija prije nego se servis dotakne ---
 
 - name: Provjeri sintaksu named konfiguracije
   ansible.builtin.command: named-checkconf

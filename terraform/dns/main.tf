@@ -5,22 +5,21 @@
 # upravlja zapisima kroz RFC 2136 dynamic update, potpisanim TSIG kljucem
 # koji moze mijenjati samo zone projekta.
 #
-# Zasto zapisi nisu u Ansible-u: ovako `terraform plan` pokazuje razliku
-# izmedju zeljenog i stvarnog stanja DNS-a (drift), a `apply` je vraca.
+# Adrese prate plan adresiranja iz tri segmenta (DO-3):
+#   web  172.28.10.0/24  -> web.ruo.local   172.28.10.10
+#   app  172.28.30.0/24  -> api.ruo.local   172.28.30.20  (backend, app mreza)
+#   db   172.28.20.0/24  -> db.ruo.local    172.28.20.30
 ###############################################################################
 
 locals {
   zone_name = trimsuffix(var.zone, ".")
 
-  # Ime zapisa -> adresa. Jedan plan adresiranja (DO-3) koristi se i ovdje,
-  # i u ansible/group_vars/all.yml, i u app/.env.
   services = {
     web = var.frontend_ip
     api = var.backend_ip
     db  = var.db_ip
   }
 
-  # PTR zapisi za reverse zone (posljednji oktet adrese je ime zapisa).
   ptrs = {
     web = {
       zone   = var.reverse_web_zone
@@ -28,12 +27,12 @@ locals {
       target = "web.${var.zone}"
     }
     api = {
-      zone   = var.reverse_web_zone
+      zone   = var.reverse_app_zone
       name   = split(".", var.backend_ip)[3]
       target = "api.${var.zone}"
     }
     db = {
-      zone   = var.reverse_data_zone
+      zone   = var.reverse_db_zone
       name   = split(".", var.db_ip)[3]
       target = "db.${var.zone}"
     }

@@ -1,4 +1,5 @@
 ---
+# Ime handlera mora biti tacno ono koje task navodi u `notify`.
 - name: restart ssh
   ansible.builtin.service:
     name: ssh
