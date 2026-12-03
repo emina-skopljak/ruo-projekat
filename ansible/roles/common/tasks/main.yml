@@ -9,6 +9,11 @@
 # put, a AO-2 trazi ponovljiv ciklus. Nadogradnje se zato primjenjuju
 # svjesno, kroz `make config` (apt update/upgrade po potrebi).
 
+- name: Ukljuci NTP sinhronizaciju (VM zna ostati na starom vremenu nakon sleep-a)
+  ansible.builtin.command:
+    cmd: timedatectl set-ntp true
+  changed_when: false
+
 - name: Zaustavi servise automatskih nadogradnji
   ansible.builtin.systemd:
     name: "{{ item }}"
@@ -16,8 +21,6 @@
     enabled: false
   loop:
     - unattended-upgrades.service
-    - apt-daily.service
-    - apt-daily-upgrade.service
   failed_when: false
 
 - name: Onemoguci apt timere (mask)
@@ -103,6 +106,22 @@
   changed_when: true
 
 # --- 3. Osnovni paketi ---
+
+- name: Postavi brzi apt mirror (EU)
+  ansible.builtin.replace:
+    path: "{{ item }}"
+    regexp: 'https?://(archive|security)[.]ubuntu[.]com/ubuntu/?'
+    replace: 'http://de.archive.ubuntu.com/ubuntu'
+  loop:
+    - /etc/apt/sources.list.d/ubuntu.sources
+    - /etc/apt/sources.list
+  failed_when: false
+  register: common_apt_mirror
+
+- name: Osvjezi apt kes nakon promjene mirrora
+  ansible.builtin.apt:
+    update_cache: true
+  when: common_apt_mirror is changed
 
 - name: Azuriraj apt kes (keširaj 1h da ponovno izvrsavanje ne mijenja nista)
   ansible.builtin.apt:

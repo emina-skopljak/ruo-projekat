@@ -142,7 +142,7 @@ resource "libvirt_domain" "vm" {
   name      = var.vm_name
   memory    = var.memory_mb
   vcpu      = var.vcpu
-  type      = "qemu"
+  type      = "kvm"
   autostart = true
   cloudinit = libvirt_cloudinit_disk.seed.id
 
