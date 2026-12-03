@@ -1,12 +1,12 @@
 # RuO 2026/27 — troslojna aplikacija kao kod
 
 **Student:** Emina Skopljak
-**Predmet:** Racunarstvo u oblaku, II ciklus, III semestar 2026/27
+**Predmet:** Račnarstvo u oblaku, II ciklus, III semestar 2026/27
 **Repozitorij:** https://github.com/emina-skopljak/ruo-projekat
 
-Infrastruktura za troslojnu web aplikaciju, opisana iskljucivo kodom: virtuelna
-masina (Terraform + libvirt), pocetna konfiguracija (cloud-init), konfiguracija
-servera (Ansible), kontejneri (Docker Compose), segmentirana mreza i
+Infrastruktura za troslojnu web aplikaciju, opisana isključivo kodom: virtuelna
+mašina (Terraform + libvirt), početna konfiguracija (cloud-init), konfiguracija
+servera (Ansible), kontejneri (Docker Compose), segmentirana mreža i
 autoritativni DNS (BIND + Terraform RFC 2136). Aplikacija je samo povod i nije
 predmet ocjenjivanja.
 
